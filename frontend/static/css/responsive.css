@@ -1,0 +1,180 @@
+/* ==========================================================================
+   JobTrack Pro — Responsive Breakpoints (Laptop, Tablet, Mobile)
+   ========================================================================== */
+
+@media (max-width: 1280px) {
+  .kpi-grid {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+
+  .doughnut-layout {
+    grid-template-columns: 1fr;
+    justify-items: center;
+  }
+
+  .doughnut-legend {
+    width: 100%;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 0.5rem 1rem;
+  }
+}
+
+@media (max-width: 1100px) {
+  .analytics-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .dashboard-lower-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .filter-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .filter-actions {
+    grid-column: 1 / -1;
+    justify-content: flex-end;
+  }
+
+  .detail-grid,
+  .profile-grid {
+    grid-template-columns: 1fr;
+  }
+}
+
+@media (max-width: 960px) {
+  .hero-section {
+    grid-template-columns: 1fr;
+    padding-top: 3rem;
+    gap: 2.5rem;
+  }
+
+  .features-grid {
+    grid-template-columns: repeat(2, 1fr);
+  }
+
+  .auth-page {
+    grid-template-columns: 1fr;
+  }
+
+  .auth-brand-panel {
+    display: none;
+  }
+
+  .pipeline-track {
+    grid-template-columns: 1fr 1fr;
+  }
+
+  .pipeline-arrow {
+    display: none;
+  }
+
+  .sidebar {
+    transform: translateX(-100%);
+    width: var(--sidebar-width) !important;
+  }
+
+  .sidebar.is-mobile-open {
+    transform: translateX(0);
+  }
+
+  .sidebar-close-btn {
+    display: inline-flex;
+  }
+
+  .main-wrapper,
+  .app-shell.sidebar-collapsed .main-wrapper {
+    margin-left: 0;
+  }
+
+  .topbar-search input {
+    width: 180px;
+  }
+}
+
+@media (max-width: 720px) {
+  .topbar {
+    padding: 0 1rem;
+  }
+
+  .topbar-search {
+    display: none;
+  }
+
+  .topbar-meta .date-sep,
+  .topbar-meta .topbar-date {
+    display: none;
+  }
+
+  .profile-trigger-name {
+    display: none;
+  }
+
+  .main-content {
+    padding: 1.15rem 1rem 2rem;
+  }
+
+  .kpi-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 0.75rem;
+  }
+
+  .kpi-value {
+    font-size: 1.55rem;
+  }
+
+  .form-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .features-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .welcome-title {
+    font-size: 1.38rem;
+  }
+
+  .notif-menu {
+    position: fixed;
+    top: calc(var(--topbar-height) + 6px);
+    left: 1rem;
+    right: 1rem;
+    width: auto;
+  }
+
+  .card-header {
+    flex-direction: column;
+    align-items: flex-start;
+  }
+}
+
+@media (max-width: 480px) {
+  .pipeline-track,
+  .filter-grid,
+  .doughnut-legend {
+    grid-template-columns: 1fr;
+  }
+
+  .preview-kpi-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .auth-card {
+    padding: 1.5rem;
+  }
+
+  .public-nav-actions .btn {
+    padding: 0.45rem 0.75rem;
+    font-size: 0.8rem;
+  }
+
+  .detail-hero {
+    padding: 1.2rem;
+  }
+
+  .detail-hero-left {
+    flex-direction: column;
+  }
+}

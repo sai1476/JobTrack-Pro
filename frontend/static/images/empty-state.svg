@@ -1,0 +1,17 @@
+<svg width="240" height="180" viewBox="0 0 240 180" fill="none" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Empty job applications illustration">
+  <rect x="24" y="28" width="192" height="128" rx="16" fill="#F1F5F9"/>
+  <rect x="44" y="48" width="152" height="22" rx="6" fill="#FFFFFF" stroke="#E2E8F0"/>
+  <circle cx="58" cy="59" r="5" fill="#BFDBFE"/>
+  <rect x="70" y="56" width="64" height="6" rx="3" fill="#CBD5E1"/>
+  <rect x="158" y="55" width="26" height="8" rx="4" fill="#DBEAFE"/>
+  <rect x="44" y="79" width="152" height="22" rx="6" fill="#FFFFFF" stroke="#E2E8F0"/>
+  <circle cx="58" cy="90" r="5" fill="#DDD6FE"/>
+  <rect x="70" y="87" width="52" height="6" rx="3" fill="#CBD5E1"/>
+  <rect x="158" y="86" width="26" height="8" rx="4" fill="#EDE9FE"/>
+  <rect x="44" y="110" width="152" height="22" rx="6" fill="#FFFFFF" stroke="#E2E8F0"/>
+  <circle cx="58" cy="121" r="5" fill="#A7F3D0"/>
+  <rect x="70" y="118" width="72" height="6" rx="3" fill="#CBD5E1"/>
+  <rect x="158" y="117" width="26" height="8" rx="4" fill="#D1FAE5"/>
+  <circle cx="192" cy="134" r="24" fill="#2563EB"/>
+  <path d="M192 124V144M182 134H202" stroke="#FFFFFF" stroke-width="3.2" stroke-linecap="round"/>
+</svg>

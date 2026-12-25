@@ -1,0 +1,159 @@
+{% extends "base.html" %}
+
+{% block topbar_title %}Application Details{% endblock %}
+
+{% block content %}
+<a href="{{ url_for('applications.applications_list') }}" class="breadcrumb-link">
+  <i class="bi bi-arrow-left"></i> Back to Applications
+</a>
+
+<!-- Detail Header Card -->
+<section class="card detail-hero">
+  <div class="detail-hero-left">
+    <span class="company-avatar company-avatar-lg">{{ application.company_initials }}</span>
+    <div>
+      <h1 class="detail-title">{{ application.job_title }}</h1>
+      <p class="detail-company">{{ application.company_name }}</p>
+      <div class="detail-meta-strip">
+        <span class="status-badge {{ application.status|status_badge }}">{{ application.status }}</span>
+        <span class="job-type-tag {{ application.job_type|job_type_badge }}">{{ application.job_type }}</span>
+        {% if application.location %}
+          <span><i class="bi bi-geo-alt"></i> {{ application.location }}</span>
+        {% endif %}
+        <span class="tabular-nums"><i class="bi bi-calendar3"></i> Applied {{ application.application_date|format_date }}</span>
+      </div>
+    </div>
+  </div>
+
+  <div class="detail-hero-actions">
+    {% if application.job_url %}
+      <a href="{{ application.job_url }}" target="_blank" rel="noopener noreferrer" class="btn btn-secondary">
+        <i class="bi bi-box-arrow-up-right"></i> View Posting
+      </a>
+    {% endif %}
+    <a href="{{ url_for('applications.edit_application', app_id=application.id) }}" class="btn btn-primary">
+      <i class="bi bi-pencil"></i> Edit
+    </a>
+    <button
+      type="button"
+      class="btn btn-danger-soft"
+      data-delete-url="{{ url_for('applications.delete_application_route', app_id=application.id) }}"
+      data-delete-label="{{ application.company_name }} — {{ application.job_title }}"
+    >
+      <i class="bi bi-trash3"></i> Delete
+    </button>
+  </div>
+</section>
+
+<div class="detail-grid">
+  <!-- Main Description & Notes -->
+  <div style="display: grid; gap: 1.25rem;">
+    <section class="card">
+      <div class="card-header">
+        <h2 class="card-title"><i class="bi bi-file-text" style="margin-right: 0.4rem; color: var(--primary);"></i> Job Description</h2>
+      </div>
+      <div class="card-body">
+        {% if application.description %}
+          <p class="detail-prose">{{ application.description }}</p>
+        {% else %}
+          <p class="text-muted mb-0" style="font-size: 0.9rem;">No job description saved yet. <a href="{{ url_for('applications.edit_application', app_id=application.id) }}" style="color: var(--primary); font-weight: 500;">Add one now</a>.</p>
+        {% endif %}
+      </div>
+    </section>
+
+    <section class="card">
+      <div class="card-header">
+        <h2 class="card-title"><i class="bi bi-journal-text" style="margin-right: 0.4rem; color: var(--primary);"></i> Personal Notes</h2>
+      </div>
+      <div class="card-body">
+        {% if application.notes %}
+          <p class="detail-prose">{{ application.notes }}</p>
+        {% else %}
+          <p class="text-muted mb-0" style="font-size: 0.9rem;">No personal notes added yet. Capture referral details, interview feedback, or follow-up reminders.</p>
+        {% endif %}
+      </div>
+    </section>
+  </div>
+
+  <!-- Right Sidebar: Stage Switcher & Metadata -->
+  <aside style="display: grid; gap: 1.25rem;">
+    <section class="card">
+      <div class="card-header">
+        <h2 class="card-title">Application Stage</h2>
+      </div>
+      <div class="card-body">
+        {% set pipeline_stages = ['Applied', 'Assessment', 'Interview', 'Offer'] %}
+        {% set current_idx = pipeline_stages.index(application.status) if application.status in pipeline_stages else -1 %}
+        <div class="mini-stepper">
+          {% for stage in pipeline_stages %}
+            <div class="mini-step {% if current_idx == loop.index0 %}is-current{% elif current_idx > loop.index0 %}is-reached{% endif %}">
+              {{ stage }}
+            </div>
+          {% endfor %}
+        </div>
+        {% if application.status in ['Rejected', 'Withdrawn'] %}
+          <p class="form-hint" style="margin: 0.75rem 0 0;">
+            This application is marked as <strong>{{ application.status }}</strong> and is excluded from active pipeline progression.
+          </p>
+        {% endif %}
+
+        <form method="POST" action="{{ url_for('applications.quick_update_status', app_id=application.id) }}" style="margin-top: 1.15rem; display: grid; gap: 0.65rem;">
+          <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+          <input type="hidden" name="next" value="{{ url_for('applications.application_details', app_id=application.id) }}">
+          <label for="detailStatusSelect" class="form-label">Update Status</label>
+          <select id="detailStatusSelect" name="status" class="form-control">
+            {% for s in valid_statuses %}
+              <option value="{{ s }}" {% if application.status == s %}selected{% endif %}>{{ s }}</option>
+            {% endfor %}
+          </select>
+          <button type="submit" class="btn btn-primary btn-block">Update Status</button>
+        </form>
+      </div>
+    </section>
+
+    <section class="card">
+      <div class="card-header">
+        <h2 class="card-title">Record Summary</h2>
+      </div>
+      <div class="card-body">
+        <div class="detail-kv-list">
+          <div>
+            <div class="detail-kv-label">Company</div>
+            <div class="detail-kv-val fw-600">{{ application.company_name }}</div>
+          </div>
+          <div>
+            <div class="detail-kv-label">Location</div>
+            <div class="detail-kv-val">{{ application.location or 'Not specified' }}</div>
+          </div>
+          <div>
+            <div class="detail-kv-label">Job Type</div>
+            <div class="detail-kv-val">{{ application.job_type }}</div>
+          </div>
+          <div>
+            <div class="detail-kv-label">Applied On</div>
+            <div class="detail-kv-val tabular-nums">{{ application.application_date|format_date }}</div>
+          </div>
+          <div>
+            <div class="detail-kv-label">Job Posting URL</div>
+            <div class="detail-kv-val">
+              {% if application.job_url %}
+                <a href="{{ application.job_url }}" target="_blank" rel="noopener noreferrer" class="external-link">
+                  Open Link <i class="bi bi-box-arrow-up-right"></i>
+                </a>
+              {% else %}
+                <span class="text-muted">Not provided</span>
+              {% endif %}
+            </div>
+          </div>
+          <div>
+            <div class="detail-kv-label">Created / Last Updated</div>
+            <div class="detail-kv-val text-secondary" style="font-size: 0.82rem;">
+              {{ application.created_at|format_date }} &middot; {{ application.updated_at|format_date }}
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+  </aside>
+</div>
+{% endblock %}

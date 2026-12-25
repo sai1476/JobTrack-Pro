@@ -1,0 +1,424 @@
+{% extends "base.html" %}
+
+{% block extra_head %}
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.4/dist/chart.umd.min.js" defer></script>
+{% endblock %}
+
+{% block topbar_title %}{% if active_page == 'analytics' %}Analytics{% else %}Dashboard{% endif %}{% endblock %}
+
+{% block content %}
+<!-- Welcome Header -->
+<section class="welcome-banner">
+  <div>
+    <h2 class="welcome-title">Welcome back, {{ current_user.name }}!</h2>
+    <p class="welcome-subtitle">Here's an overview of your job search progress.</p>
+  </div>
+  <div class="welcome-actions">
+    <a href="{{ url_for('applications.add_application') }}" class="btn btn-primary btn-lg">
+      <i class="bi bi-plus-lg"></i> Add New Application
+    </a>
+  </div>
+</section>
+
+<!-- 6 Summary Statistics Cards (always real DB counts, 0 when empty) -->
+<section class="kpi-grid" aria-label="Application summary statistics">
+  <div class="kpi-card kpi-total">
+    <div class="kpi-card-top">
+      <span class="kpi-label">Total Applications</span>
+      <span class="kpi-icon"><i class="bi bi-briefcase-fill"></i></span>
+    </div>
+    <div class="kpi-value tabular-nums">{{ stats.total }}</div>
+    <div class="kpi-meta {% if stats.monthly_comparison.direction == 'up' %}trend-up{% elif stats.monthly_comparison.direction == 'down' %}trend-down{% endif %}">
+      {% if stats.monthly_comparison.direction == 'up' %}
+        <i class="bi bi-graph-up-arrow"></i>
+      {% elif stats.monthly_comparison.direction == 'down' %}
+        <i class="bi bi-graph-down-arrow"></i>
+      {% else %}
+        <i class="bi bi-calendar3"></i>
+      {% endif %}
+      <span>{{ stats.monthly_comparison.label }}</span>
+    </div>
+  </div>
+
+  <div class="kpi-card kpi-applied">
+    <div class="kpi-card-top">
+      <span class="kpi-label">Applied</span>
+      <span class="kpi-icon"><i class="bi bi-send-fill"></i></span>
+    </div>
+    <div class="kpi-value tabular-nums">{{ stats.applied }}</div>
+    <div class="kpi-meta">
+      {% if stats.total > 0 %}
+        {{ ((stats.applied / stats.total) * 100)|round|int }}% of total
+      {% else %}
+        Awaiting review
+      {% endif %}
+    </div>
+  </div>
+
+  <div class="kpi-card kpi-assessment">
+    <div class="kpi-card-top">
+      <span class="kpi-label">Assessments</span>
+      <span class="kpi-icon"><i class="bi bi-clipboard2-check-fill"></i></span>
+    </div>
+    <div class="kpi-value tabular-nums">{{ stats.assessments }}</div>
+    <div class="kpi-meta">
+      {% if stats.total > 0 %}
+        {{ ((stats.assessments / stats.total) * 100)|round|int }}% of total
+      {% else %}
+        Tests &amp; take-homes
+      {% endif %}
+    </div>
+  </div>
+
+  <div class="kpi-card kpi-interview">
+    <div class="kpi-card-top">
+      <span class="kpi-label">Interviews</span>
+      <span class="kpi-icon"><i class="bi bi-calendar-event-fill"></i></span>
+    </div>
+    <div class="kpi-value tabular-nums">{{ stats.interviews }}</div>
+    <div class="kpi-meta">
+      {% if stats.total > 0 %}
+        {{ ((stats.interviews / stats.total) * 100)|round|int }}% of total
+      {% else %}
+        Active stages
+      {% endif %}
+    </div>
+  </div>
+
+  <div class="kpi-card kpi-offer">
+    <div class="kpi-card-top">
+      <span class="kpi-label">Offers</span>
+      <span class="kpi-icon"><i class="bi bi-trophy-fill"></i></span>
+    </div>
+    <div class="kpi-value tabular-nums">{{ stats.offers }}</div>
+    <div class="kpi-meta">
+      {% if stats.total > 0 %}
+        {{ stats.offer_rate }}% offer rate
+      {% else %}
+        Offers received
+      {% endif %}
+    </div>
+  </div>
+
+  <div class="kpi-card kpi-rejected">
+    <div class="kpi-card-top">
+      <span class="kpi-label">Rejected</span>
+      <span class="kpi-icon"><i class="bi bi-x-circle-fill"></i></span>
+    </div>
+    <div class="kpi-value tabular-nums">{{ stats.rejected }}</div>
+    <div class="kpi-meta">
+      {% if stats.total > 0 %}
+        {{ ((stats.rejected / stats.total) * 100)|round|int }}% of total
+      {% else %}
+        Closed roles
+      {% endif %}
+    </div>
+  </div>
+</section>
+
+{% if stats.is_empty %}
+<!-- Welcoming Empty State (no fake charts or fake rows) -->
+<section class="card empty-state-card">
+  <img src="{{ url_for('static', filename='images/empty-state.svg') }}" alt="No applications yet" class="empty-state-img">
+  <h2>Your job search workspace is ready</h2>
+  <p>
+    You haven't added any job applications yet. Add your first application to unlock live analytics, pipeline tracking, and follow-up reminders.
+  </p>
+  <a href="{{ url_for('applications.add_application') }}" class="btn btn-primary btn-lg">
+    <i class="bi bi-plus-lg"></i> Add Your First Application
+  </a>
+</section>
+{% else %}
+
+<!-- Application Progress Pipeline (Applied → Assessment → Interview → Offer) -->
+<section class="card pipeline-card" aria-label="Application progress pipeline">
+  <div class="card-header">
+    <div>
+      <h3 class="card-title">Application Progress Pipeline</h3>
+      <p class="card-subtitle">Active progression stages — rejected and withdrawn applications are excluded.</p>
+    </div>
+    <div class="pipeline-summary-badges">
+      <span class="meta-pill">Active pipeline: <strong>{{ stats.active_pipeline_total }}</strong></span>
+      <span class="meta-pill">Response rate: <strong>{{ stats.response_rate }}%</strong></span>
+    </div>
+  </div>
+  <div class="card-body">
+    <div class="pipeline-track">
+      {% for stage in stats.pipeline %}
+        <div class="pipeline-stage">
+          <div class="pipeline-stage-head">
+            <span class="pipeline-stage-name">
+              <span class="pipeline-dot" style="background: {{ stage.color }};"></span>
+              {{ stage.stage }}
+            </span>
+            <a href="{{ url_for('applications.applications_list', status=stage.stage) }}" class="text-muted" style="font-size: 0.75rem;" title="Filter by {{ stage.stage }}">
+              View <i class="bi bi-arrow-right-short"></i>
+            </a>
+          </div>
+          <div class="pipeline-stage-count tabular-nums">{{ stage.count }}</div>
+          <div class="pipeline-stage-share">{{ stage.share_of_active }}% of active pipeline</div>
+          <div class="pipeline-bar-bg">
+            <div class="pipeline-bar-fill" style="width: {{ stage.share_of_active }}%; background: {{ stage.color }};"></div>
+          </div>
+        </div>
+        {% if not loop.last %}
+          <div class="pipeline-arrow" aria-hidden="true">
+            <i class="bi bi-chevron-right"></i>
+          </div>
+        {% endif %}
+      {% endfor %}
+    </div>
+    <div class="pipeline-footnote">
+      <span>
+        <i class="bi bi-info-circle"></i>
+        Excluded from successful progression: <strong>{{ stats.rejected }}</strong> rejected &middot; <strong>{{ stats.withdrawn }}</strong> withdrawn
+      </span>
+      <span>Total tracked: <strong>{{ stats.total }}</strong></span>
+    </div>
+  </div>
+</section>
+
+<!-- Application Analytics Section -->
+<section class="analytics-grid" id="analyticsSection" aria-label="Application analytics charts">
+  <!-- Chart 1: Status Distribution Doughnut -->
+  <div class="card">
+    <div class="card-header">
+      <div>
+        <h3 class="card-title">Application Status Distribution</h3>
+        <p class="card-subtitle">Breakdown across all six statuses.</p>
+      </div>
+    </div>
+    <div class="chart-card-body">
+      <div class="doughnut-layout">
+        <div class="chart-canvas-doughnut">
+          <canvas id="statusDistributionChart" aria-label="Application status distribution doughnut chart"></canvas>
+        </div>
+        <ul class="doughnut-legend">
+          {% for item in stats.distribution %}
+            <li class="legend-item">
+              <span class="legend-left">
+                <span class="legend-swatch" style="background: {{ item.color }};"></span>
+                <span>{{ item.status }}</span>
+              </span>
+              <span class="legend-val tabular-nums">
+                {{ item.count }}<span class="legend-pct">{{ item.percentage }}%</span>
+              </span>
+            </li>
+          {% endfor %}
+        </ul>
+      </div>
+    </div>
+  </div>
+
+  <!-- Chart 2: Application Activity Over Last 6 Months -->
+  <div class="card">
+    <div class="card-header">
+      <div>
+        <h3 class="card-title">Application Activity Over Time</h3>
+        <p class="card-subtitle">{{ activity.total_in_period }} submitted in the last 6 months.</p>
+      </div>
+      <div class="chart-toggle-group" role="group" aria-label="Chart display type">
+        <button type="button" class="chart-toggle-btn active" data-activity-type="bar">Bar</button>
+        <button type="button" class="chart-toggle-btn" data-activity-type="line">Line</button>
+      </div>
+    </div>
+    <div class="chart-card-body">
+      <div class="chart-canvas-wrap">
+        <canvas id="activityOverTimeChart" aria-label="Application activity over the last 6 months chart"></canvas>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- Recent Applications & Quick Actions -->
+<section class="dashboard-lower-grid">
+  <!-- Recent Applications Table (latest 5) -->
+  <div class="card">
+    <div class="card-header">
+      <div>
+        <h3 class="card-title">Recent Applications</h3>
+        <p class="card-subtitle">Your 5 most recently submitted roles.</p>
+      </div>
+      <a href="{{ url_for('applications.applications_list') }}" class="btn btn-secondary btn-sm">
+        View All Applications <i class="bi bi-arrow-right"></i>
+      </a>
+    </div>
+
+    <div class="table-responsive">
+      <table class="data-table">
+        <thead>
+          <tr>
+            <th>Company</th>
+            <th>Job Title</th>
+            <th>Application Date</th>
+            <th>Job Type</th>
+            <th>Status</th>
+            <th style="text-align: right;">Actions</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for app in recent_applications %}
+            <tr>
+              <td>
+                <div class="company-cell">
+                  <span class="company-avatar">{{ app.company_initials }}</span>
+                  <div>
+                    <div class="company-name">{{ app.company_name }}</div>
+                    {% if app.location %}
+                      <div class="company-location">{{ app.location }}</div>
+                    {% endif %}
+                  </div>
+                </div>
+              </td>
+              <td>
+                <a href="{{ url_for('applications.application_details', app_id=app.id) }}" class="job-title-link">
+                  {{ app.job_title }}
+                </a>
+              </td>
+              <td class="tabular-nums text-secondary" style="white-space: nowrap;">
+                {{ app.application_date|format_date }}
+              </td>
+              <td>
+                <span class="job-type-tag {{ app.job_type|job_type_badge }}">{{ app.job_type }}</span>
+              </td>
+              <td>
+                <span class="status-badge {{ app.status|status_badge }}">{{ app.status }}</span>
+              </td>
+              <td>
+                <div class="table-actions">
+                  <a href="{{ url_for('applications.application_details', app_id=app.id) }}" class="icon-btn" title="View details" aria-label="View {{ app.company_name }}">
+                    <i class="bi bi-eye"></i>
+                  </a>
+                  <a href="{{ url_for('applications.edit_application', app_id=app.id) }}" class="icon-btn" title="Edit application" aria-label="Edit {{ app.company_name }}">
+                    <i class="bi bi-pencil"></i>
+                  </a>
+                  <button
+                    type="button"
+                    class="icon-btn icon-btn-danger"
+                    title="Delete application"
+                    aria-label="Delete {{ app.company_name }}"
+                    data-delete-url="{{ url_for('applications.delete_application_route', app_id=app.id) }}"
+                    data-delete-label="{{ app.company_name }} — {{ app.job_title }}"
+                  >
+                    <i class="bi bi-trash3"></i>
+                  </button>
+                </div>
+              </td>
+            </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  </div>
+
+  <!-- Quick Actions Panel -->
+  <aside class="card">
+    <div class="card-header">
+      <div>
+        <h3 class="card-title">Quick Actions</h3>
+        <p class="card-subtitle">Common workflows in one click.</p>
+      </div>
+    </div>
+    <div class="card-body">
+      <div class="quick-actions-list">
+        <a href="{{ url_for('applications.add_application') }}" class="quick-action-item">
+          <span class="quick-action-icon"><i class="bi bi-plus-circle-fill"></i></span>
+          <div>
+            <div class="quick-action-title">Add New Application</div>
+            <div class="quick-action-desc">Log a newly submitted job</div>
+          </div>
+          <i class="bi bi-chevron-right quick-action-chevron"></i>
+        </a>
+
+        <a href="{{ url_for('applications.applications_list') }}" class="quick-action-item">
+          <span class="quick-action-icon"><i class="bi bi-list-ul"></i></span>
+          <div>
+            <div class="quick-action-title">View All Applications</div>
+            <div class="quick-action-desc">Search, filter &amp; sort records</div>
+          </div>
+          <i class="bi bi-chevron-right quick-action-chevron"></i>
+        </a>
+
+        <button type="button" class="quick-action-item" id="openQuickStatusModal">
+          <span class="quick-action-icon"><i class="bi bi-arrow-repeat"></i></span>
+          <div>
+            <div class="quick-action-title">Update Application Status</div>
+            <div class="quick-action-desc">Move a role to its next stage</div>
+          </div>
+          <i class="bi bi-chevron-right quick-action-chevron"></i>
+        </button>
+
+        <a href="{{ url_for('auth.profile') }}" class="quick-action-item">
+          <span class="quick-action-icon"><i class="bi bi-person-badge"></i></span>
+          <div>
+            <div class="quick-action-title">View Profile</div>
+            <div class="quick-action-desc">Manage account &amp; password</div>
+          </div>
+          <i class="bi bi-chevron-right quick-action-chevron"></i>
+        </a>
+      </div>
+
+      <div class="insights-mini-grid">
+        <div class="insight-mini-box">
+          <div class="insight-mini-label">Response Rate</div>
+          <div class="insight-mini-val tabular-nums">{{ stats.response_rate }}%</div>
+        </div>
+        <div class="insight-mini-box">
+          <div class="insight-mini-label">Offer Rate</div>
+          <div class="insight-mini-val tabular-nums" style="color: var(--offer-text);">{{ stats.offer_rate }}%</div>
+        </div>
+      </div>
+    </div>
+  </aside>
+</section>
+
+<!-- Quick Status Update Modal -->
+<div class="modal-backdrop" id="quickStatusModal" aria-hidden="true" role="dialog" aria-labelledby="quickStatusModalTitle">
+  <div class="modal">
+    <div class="modal-header">
+      <h3 class="modal-title" id="quickStatusModalTitle">Update Application Status</h3>
+      <button type="button" class="icon-btn" data-modal-close="quickStatusModal" aria-label="Close modal">
+        <i class="bi bi-x-lg"></i>
+      </button>
+    </div>
+    <form id="quickStatusForm" method="POST" action="">
+      <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+      <input type="hidden" name="next" value="{{ url_for('dashboard.dashboard_view') }}">
+      <div class="modal-body" style="display: grid; gap: 1rem;">
+        <div class="form-group">
+          <label for="quickStatusAppSelect" class="form-label">Select Application</label>
+          <select id="quickStatusAppSelect" class="form-control">
+            {% for opt in status_update_options %}
+              <option value="{{ opt.id }}" data-current-status="{{ opt.status }}">
+                {{ opt.company_name }} — {{ opt.job_title }} ({{ opt.status }})
+              </option>
+            {% endfor %}
+          </select>
+        </div>
+        <div class="form-group">
+          <label for="quickStatusValueSelect" class="form-label">New Status</label>
+          <select id="quickStatusValueSelect" name="status" class="form-control">
+            {% for s in valid_statuses %}
+              <option value="{{ s }}">{{ s }}</option>
+            {% endfor %}
+          </select>
+        </div>
+      </div>
+      <div class="modal-footer">
+        <button type="button" class="btn btn-secondary" data-modal-close="quickStatusModal">Cancel</button>
+        <button type="submit" class="btn btn-primary">Save Status</button>
+      </div>
+    </form>
+  </div>
+</div>
+
+<!-- Safe JSON payload for Chart.js -->
+<script type="application/json" id="dashboardChartData">
+  {{ {"is_empty": stats.is_empty, "distribution": stats.distribution, "activity": activity}|tojson }}
+</script>
+{% endif %}
+{% endblock %}
+
+{% block extra_scripts %}
+<script src="{{ url_for('static', filename='js/dashboard.js') }}"></script>
+{% endblock %}

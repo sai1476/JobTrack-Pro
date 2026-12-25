@@ -1,0 +1,131 @@
+{% extends "base.html" %}
+
+{% block layout %}
+<div class="auth-page">
+  <aside class="auth-brand-panel">
+    <div class="auth-brand-content">
+      <a href="{{ url_for('auth.index') }}" class="auth-brand-logo">
+        <img src="{{ url_for('static', filename='images/logo.svg') }}" alt="JobTrack Pro" style="width: 36px; height: 36px;">
+        <span>JobTrack Pro</span>
+      </a>
+      <h2 class="auth-brand-headline">Take control of every application from day one.</h2>
+      <p class="auth-brand-copy">Create your personal workspace in seconds and turn a scattered job hunt into a structured, measurable pipeline.</p>
+      <ul class="auth-feature-list">
+        <li><i class="bi bi-check-circle-fill"></i> Track 6 clear statuses with visual badges</li>
+        <li><i class="bi bi-check-circle-fill"></i> Store notes, descriptions &amp; posting URLs</li>
+        <li><i class="bi bi-check-circle-fill"></i> Zero clutter — starts clean for every account</li>
+      </ul>
+    </div>
+    <div class="auth-brand-footer">
+      &copy; JobTrack Pro &middot; Built for software engineering interviews.
+    </div>
+  </aside>
+
+  <main class="auth-form-panel">
+    <div class="card auth-card">
+      <div class="auth-card-header">
+        <h1>Create your account</h1>
+        <p>Start organizing your job applications in less than a minute.</p>
+      </div>
+
+      <form method="POST" action="{{ url_for('auth.register') }}" novalidate>
+        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+
+        <div class="form-group" style="margin-bottom: 0.95rem;">
+          <label for="name" class="form-label">Full name</label>
+          <input
+            type="text"
+            id="name"
+            name="name"
+            class="form-control {% if errors.name %}is-invalid{% endif %}"
+            value="{{ form_data.name or '' }}"
+            placeholder="Alex Rivera"
+            autocomplete="name"
+            required
+          >
+          {% if errors.name %}
+            <span class="form-error"><i class="bi bi-exclamation-circle"></i> {{ errors.name }}</span>
+          {% endif %}
+        </div>
+
+        <div class="form-group" style="margin-bottom: 0.95rem;">
+          <label for="email" class="form-label">Email address</label>
+          <input
+            type="email"
+            id="email"
+            name="email"
+            class="form-control {% if errors.email %}is-invalid{% endif %}"
+            value="{{ form_data.email or '' }}"
+            placeholder="alex@example.com"
+            autocomplete="email"
+            required
+          >
+          {% if errors.email %}
+            <span class="form-error"><i class="bi bi-exclamation-circle"></i> {{ errors.email }}</span>
+          {% endif %}
+        </div>
+
+        <div class="form-group" style="margin-bottom: 0.95rem;">
+          <label for="password" class="form-label">Password</label>
+          <div class="password-field-wrap">
+            <input
+              type="password"
+              id="password"
+              name="password"
+              class="form-control {% if errors.password %}is-invalid{% endif %}"
+              placeholder="Minimum 8 characters"
+              autocomplete="new-password"
+              data-strength-target="registerStrength"
+              required
+            >
+            <button type="button" class="password-toggle-btn" data-toggle-password="password" aria-label="Show password">
+              <i class="bi bi-eye"></i>
+            </button>
+          </div>
+          <div class="password-strength" id="registerStrength">
+            <div class="strength-bars">
+              <span class="strength-bar"></span>
+              <span class="strength-bar"></span>
+              <span class="strength-bar"></span>
+              <span class="strength-bar"></span>
+            </div>
+            <span class="strength-label">Use at least 8 characters with letters and numbers.</span>
+          </div>
+          {% if errors.password %}
+            <span class="form-error"><i class="bi bi-exclamation-circle"></i> {{ errors.password }}</span>
+          {% endif %}
+        </div>
+
+        <div class="form-group" style="margin-bottom: 1.35rem;">
+          <label for="confirm_password" class="form-label">Confirm password</label>
+          <div class="password-field-wrap">
+            <input
+              type="password"
+              id="confirm_password"
+              name="confirm_password"
+              class="form-control {% if errors.confirm_password %}is-invalid{% endif %}"
+              placeholder="Re-enter your password"
+              autocomplete="new-password"
+              required
+            >
+            <button type="button" class="password-toggle-btn" data-toggle-password="confirm_password" aria-label="Show password">
+              <i class="bi bi-eye"></i>
+            </button>
+          </div>
+          {% if errors.confirm_password %}
+            <span class="form-error"><i class="bi bi-exclamation-circle"></i> {{ errors.confirm_password }}</span>
+          {% endif %}
+        </div>
+
+        <button type="submit" class="btn btn-primary btn-block btn-lg">
+          Create Account <i class="bi bi-arrow-right"></i>
+        </button>
+      </form>
+
+      <div class="auth-switch">
+        Already have an account? <a href="{{ url_for('auth.login') }}">Sign in</a>
+      </div>
+    </div>
+  </main>
+</div>
+{% endblock %}

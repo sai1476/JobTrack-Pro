@@ -1,0 +1,6 @@
+<svg width="40" height="40" viewBox="0 0 40 40" fill="none" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="JobTrack Pro logo">
+  <rect width="40" height="40" rx="10" fill="#2563EB"/>
+  <rect x="9" y="14" width="22" height="16" rx="3" stroke="#FFFFFF" stroke-width="2.2"/>
+  <path d="M15 14V11.5C15 10.6716 15.6716 10 16.5 10H23.5C24.3284 10 25 10.6716 25 11.5V14" stroke="#FFFFFF" stroke-width="2.2" stroke-linecap="round"/>
+  <path d="M15 22L18.5 25.5L25.5 18.5" stroke="#93C5FD" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/>
+</svg>

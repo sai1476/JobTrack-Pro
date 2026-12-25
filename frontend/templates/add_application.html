@@ -1,0 +1,182 @@
+{% extends "base.html" %}
+
+{% block topbar_title %}Add Application{% endblock %}
+
+{% block content %}
+<a href="{{ url_for('applications.applications_list') }}" class="breadcrumb-link">
+  <i class="bi bi-arrow-left"></i> Back to Applications
+</a>
+
+<div class="page-header">
+  <div>
+    <h1>Add New Application</h1>
+    <p>Record the role details so you can track every step from submission to offer.</p>
+  </div>
+</div>
+
+<section class="card form-card">
+  <div class="card-header">
+    <div>
+      <h2 class="card-title">Application Details</h2>
+      <p class="card-subtitle">Fields marked with <span style="color: var(--rejected-dot);">*</span> are required.</p>
+    </div>
+  </div>
+
+  <div class="card-body">
+    <form method="POST" action="{{ url_for('applications.add_application') }}" novalidate>
+      <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+
+      <div class="form-grid">
+        <div class="form-group">
+          <label for="company_name" class="form-label">Company Name <span class="required">*</span></label>
+          <input
+            type="text"
+            id="company_name"
+            name="company_name"
+            class="form-control {% if errors.company_name %}is-invalid{% endif %}"
+            value="{{ form_data.company_name }}"
+            placeholder="e.g., Stripe"
+            maxlength="150"
+            required
+          >
+          {% if errors.company_name %}
+            <span class="form-error"><i class="bi bi-exclamation-circle"></i> {{ errors.company_name }}</span>
+          {% endif %}
+        </div>
+
+        <div class="form-group">
+          <label for="job_title" class="form-label">Job Title <span class="required">*</span></label>
+          <input
+            type="text"
+            id="job_title"
+            name="job_title"
+            class="form-control {% if errors.job_title %}is-invalid{% endif %}"
+            value="{{ form_data.job_title }}"
+            placeholder="e.g., Software Engineer"
+            maxlength="150"
+            required
+          >
+          {% if errors.job_title %}
+            <span class="form-error"><i class="bi bi-exclamation-circle"></i> {{ errors.job_title }}</span>
+          {% endif %}
+        </div>
+
+        <div class="form-group">
+          <label for="location" class="form-label">Job Location</label>
+          <input
+            type="text"
+            id="location"
+            name="location"
+            class="form-control {% if errors.location %}is-invalid{% endif %}"
+            value="{{ form_data.location }}"
+            placeholder="e.g., San Francisco, CA or Remote"
+            maxlength="150"
+          >
+          {% if errors.location %}
+            <span class="form-error"><i class="bi bi-exclamation-circle"></i> {{ errors.location }}</span>
+          {% endif %}
+        </div>
+
+        <div class="form-group">
+          <label for="job_type" class="form-label">Job Type</label>
+          <select id="job_type" name="job_type" class="form-control {% if errors.job_type %}is-invalid{% endif %}">
+            {% for jt in valid_job_types %}
+              <option value="{{ jt }}" {% if form_data.job_type == jt %}selected{% endif %}>{{ jt }}</option>
+            {% endfor %}
+          </select>
+          {% if errors.job_type %}
+            <span class="form-error"><i class="bi bi-exclamation-circle"></i> {{ errors.job_type }}</span>
+          {% endif %}
+        </div>
+
+        <div class="form-group">
+          <label for="application_date" class="form-label">Application Date <span class="required">*</span></label>
+          <input
+            type="date"
+            id="application_date"
+            name="application_date"
+            class="form-control {% if errors.application_date %}is-invalid{% endif %}"
+            value="{{ form_data.application_date or today_iso }}"
+            required
+          >
+          {% if errors.application_date %}
+            <span class="form-error"><i class="bi bi-exclamation-circle"></i> {{ errors.application_date }}</span>
+          {% endif %}
+        </div>
+
+        <div class="form-group">
+          <label for="status" class="form-label">Application Status</label>
+          <select id="status" name="status" class="form-control {% if errors.status %}is-invalid{% endif %}">
+            {% for s in valid_statuses %}
+              <option value="{{ s }}" {% if form_data.status == s %}selected{% endif %}>{{ s }}</option>
+            {% endfor %}
+          </select>
+          {% if errors.status %}
+            <span class="form-error"><i class="bi bi-exclamation-circle"></i> {{ errors.status }}</span>
+          {% endif %}
+        </div>
+
+        <div class="form-group full-width">
+          <label for="job_url" class="form-label">Job Posting URL</label>
+          <input
+            type="url"
+            id="job_url"
+            name="job_url"
+            class="form-control {% if errors.job_url %}is-invalid{% endif %}"
+            value="{{ form_data.job_url }}"
+            placeholder="https://company.com/careers/software-engineer"
+            maxlength="500"
+          >
+          <span class="form-hint">Must start with https:// or http://</span>
+          {% if errors.job_url %}
+            <span class="form-error"><i class="bi bi-exclamation-circle"></i> {{ errors.job_url }}</span>
+          {% endif %}
+        </div>
+
+        <div class="form-group full-width">
+          <div style="display: flex; justify-content: space-between; align-items: center;">
+            <label for="description" class="form-label">Job Description</label>
+            <span class="form-hint tabular-nums" data-char-count>0 / 5,000</span>
+          </div>
+          <textarea
+            id="description"
+            name="description"
+            class="form-control {% if errors.description %}is-invalid{% endif %}"
+            rows="4"
+            maxlength="5000"
+            placeholder="Paste key responsibilities, tech stack, or requirements..."
+          >{{ form_data.description }}</textarea>
+          {% if errors.description %}
+            <span class="form-error"><i class="bi bi-exclamation-circle"></i> {{ errors.description }}</span>
+          {% endif %}
+        </div>
+
+        <div class="form-group full-width">
+          <div style="display: flex; justify-content: space-between; align-items: center;">
+            <label for="notes" class="form-label">Personal Notes</label>
+            <span class="form-hint tabular-nums" data-char-count>0 / 3,000</span>
+          </div>
+          <textarea
+            id="notes"
+            name="notes"
+            class="form-control {% if errors.notes %}is-invalid{% endif %}"
+            rows="3"
+            maxlength="3000"
+            placeholder="Referral name, interview dates, salary expectations, or follow-up reminders..."
+          >{{ form_data.notes }}</textarea>
+          {% if errors.notes %}
+            <span class="form-error"><i class="bi bi-exclamation-circle"></i> {{ errors.notes }}</span>
+          {% endif %}
+        </div>
+      </div>
+
+      <div class="form-actions">
+        <a href="{{ url_for('applications.applications_list') }}" class="btn btn-secondary">Cancel</a>
+        <button type="submit" class="btn btn-primary btn-lg">
+          <i class="bi bi-check2-circle"></i> Save Application
+        </button>
+      </div>
+    </form>
+  </div>
+</section>
+{% endblock %}

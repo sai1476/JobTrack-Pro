@@ -1,0 +1,181 @@
+{% extends "base.html" %}
+
+{% block layout %}
+<header class="public-nav">
+  <div class="public-nav-inner">
+    <a href="{{ url_for('auth.index') }}" class="brand-mark">
+      <img src="{{ url_for('static', filename='images/logo.svg') }}" alt="JobTrack Pro">
+      <span>JobTrack Pro</span>
+    </a>
+    <nav class="public-nav-actions">
+      {% if current_user %}
+        <a href="{{ url_for('dashboard.dashboard_view') }}" class="btn btn-primary">Go to Dashboard</a>
+      {% else %}
+        <a href="{{ url_for('auth.login') }}" class="btn btn-ghost">Sign In</a>
+        <a href="{{ url_for('auth.register') }}" class="btn btn-primary">Get Started Free</a>
+      {% endif %}
+    </nav>
+  </div>
+</header>
+
+{% if error_code %}
+<section class="error-shell">
+  <div class="card error-card">
+    <div class="error-code">{{ error_code }}</div>
+    <h1 style="margin: 0 0 0.65rem; font-size: 1.4rem;">Oops — something went wrong</h1>
+    <p class="text-secondary" style="margin: 0 0 1.75rem;">{{ error_message }}</p>
+    <div style="display: flex; justify-content: center; gap: 0.75rem; flex-wrap: wrap;">
+      {% if current_user %}
+        <a href="{{ url_for('dashboard.dashboard_view') }}" class="btn btn-primary">Back to Dashboard</a>
+      {% else %}
+        <a href="{{ url_for('auth.index') }}" class="btn btn-primary">Back to Home</a>
+      {% endif %}
+    </div>
+  </div>
+</section>
+{% else %}
+<main>
+  <section class="hero-section">
+    <div>
+      <div class="hero-badge">
+        <i class="bi bi-stars"></i> Built for modern job seekers
+      </div>
+      <h1 class="hero-title">
+        Organize your job search with <span>clarity &amp; momentum.</span>
+      </h1>
+      <p class="hero-subtitle">
+        Track every application, interview, assessment, and offer in one streamlined workspace—powered by real-time analytics and a focused pipeline view.
+      </p>
+      <div class="hero-cta-row">
+        <a href="{{ url_for('auth.register') }}" class="btn btn-primary btn-lg">
+          Create Free Account <i class="bi bi-arrow-right"></i>
+        </a>
+        <a href="{{ url_for('auth.login') }}" class="btn btn-secondary btn-lg">
+          Sign In
+        </a>
+      </div>
+      <div class="hero-highlights">
+        <span><i class="bi bi-check-circle-fill"></i> Private user workspace</span>
+        <span><i class="bi bi-check-circle-fill"></i> Live status analytics</span>
+        <span><i class="bi bi-check-circle-fill"></i> REST API included</span>
+      </div>
+    </div>
+
+    <div class="hero-preview" aria-hidden="true">
+      <div class="preview-topbar">
+        <span class="preview-dot"></span>
+        <span class="preview-dot"></span>
+        <span class="preview-dot"></span>
+        <span style="margin-left: 0.5rem; font-size: 0.74rem; color: var(--text-muted); font-weight: 500;">Dashboard Preview</span>
+      </div>
+      <div class="preview-body">
+        <div class="preview-kpi-grid">
+          <div class="preview-kpi">
+            <div class="preview-kpi-label">Applications</div>
+            <div class="preview-kpi-val tabular-nums">24</div>
+          </div>
+          <div class="preview-kpi">
+            <div class="preview-kpi-label">Interviews</div>
+            <div class="preview-kpi-val tabular-nums" style="color: var(--interview-text);">5</div>
+          </div>
+          <div class="preview-kpi">
+            <div class="preview-kpi-label">Offers</div>
+            <div class="preview-kpi-val tabular-nums" style="color: var(--offer-text);">2</div>
+          </div>
+        </div>
+
+        <div class="preview-pipeline">
+          <div class="preview-stage">
+            <div class="preview-stage-bar" style="background: var(--applied-dot);"></div>
+            <div style="font-size: 0.72rem; color: var(--text-muted);">Applied</div>
+          </div>
+          <i class="bi bi-chevron-right" style="color: #cbd5e1; font-size: 0.75rem;"></i>
+          <div class="preview-stage">
+            <div class="preview-stage-bar" style="background: var(--assessment-dot);"></div>
+            <div style="font-size: 0.72rem; color: var(--text-muted);">Assessment</div>
+          </div>
+          <i class="bi bi-chevron-right" style="color: #cbd5e1; font-size: 0.75rem;"></i>
+          <div class="preview-stage">
+            <div class="preview-stage-bar" style="background: var(--interview-dot);"></div>
+            <div style="font-size: 0.72rem; color: var(--text-muted);">Interview</div>
+          </div>
+          <i class="bi bi-chevron-right" style="color: #cbd5e1; font-size: 0.75rem;"></i>
+          <div class="preview-stage">
+            <div class="preview-stage-bar" style="background: var(--offer-dot);"></div>
+            <div style="font-size: 0.72rem; color: var(--text-muted);">Offer</div>
+          </div>
+        </div>
+
+        <div class="preview-rows">
+          <div class="preview-row">
+            <div>
+              <div style="font-weight: 600;">Stripe</div>
+              <div style="font-size: 0.73rem; color: var(--text-muted);">Software Engineer</div>
+            </div>
+            <span class="status-badge status-interview">Interview</span>
+          </div>
+          <div class="preview-row">
+            <div>
+              <div style="font-weight: 600;">Datadog</div>
+              <div style="font-size: 0.73rem; color: var(--text-muted);">Backend Developer</div>
+            </div>
+            <span class="status-badge status-assessment">Assessment</span>
+          </div>
+          <div class="preview-row">
+            <div>
+              <div style="font-weight: 600;">Linear</div>
+              <div style="font-size: 0.73rem; color: var(--text-muted);">Product Engineer</div>
+            </div>
+            <span class="status-badge status-offer">Offer</span>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="features-section">
+    <div class="section-header-center">
+      <h2>Everything you need to run a structured job search</h2>
+      <p>Replace messy spreadsheets with a clean system designed for speed, insight, and accountability.</p>
+    </div>
+
+    <div class="features-grid">
+      <div class="feature-card">
+        <div class="feature-icon"><i class="bi bi-pie-chart-fill"></i></div>
+        <h3>Real-Time Analytics</h3>
+        <p>Visualize your status distribution and 6-month application momentum with interactive charts powered directly by your SQLite database.</p>
+      </div>
+      <div class="feature-card">
+        <div class="feature-icon"><i class="bi bi-kanban-fill"></i></div>
+        <h3>Active Progress Pipeline</h3>
+        <p>Follow applications clearly from Applied through Assessment, Interview, and Offer without cluttering progression with rejected roles.</p>
+      </div>
+      <div class="feature-card">
+        <div class="feature-icon"><i class="bi bi-funnel-fill"></i></div>
+        <h3>Instant Search &amp; Filters</h3>
+        <p>Find any role by company or title, filter by status or job type, sort by application date, and update statuses inline in one click.</p>
+      </div>
+      <div class="feature-card">
+        <div class="feature-icon"><i class="bi bi-journal-text"></i></div>
+        <h3>Notes &amp; Job Details</h3>
+        <p>Store job descriptions, safe posting links, interview notes, and key dates neatly attached to every single application record.</p>
+      </div>
+      <div class="feature-card">
+        <div class="feature-icon"><i class="bi bi-shield-lock-fill"></i></div>
+        <h3>Security First</h3>
+        <p>Built with salted password hashing, CSRF protection, parameterized SQL queries, and strict per-user data isolation.</p>
+      </div>
+      <div class="feature-card">
+        <div class="feature-icon"><i class="bi bi-braces"></i></div>
+        <h3>Documented REST API</h3>
+        <p>Includes modular JSON API endpoints and an importable Postman collection for testing every workflow end to end.</p>
+      </div>
+    </div>
+  </section>
+</main>
+{% endif %}
+
+<footer class="public-footer">
+  JobTrack Pro &middot; Job Application Management System &middot; Built with Python, Flask, SQLite, HTML5, CSS3 &amp; JavaScript
+</footer>
+{% endblock %}

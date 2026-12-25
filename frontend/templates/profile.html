@@ -1,0 +1,206 @@
+{% extends "base.html" %}
+
+{% block topbar_title %}Profile &amp; Settings{% endblock %}
+
+{% block content %}
+<div class="page-header">
+  <div>
+    <h1>Profile &amp; Settings</h1>
+    <p>Manage your personal details, security settings, and job search overview.</p>
+  </div>
+</div>
+
+<div class="profile-grid">
+  <!-- Summary Sidebar Card -->
+  <aside class="card profile-summary-card">
+    <span class="avatar avatar-lg">{{ current_user.initials }}</span>
+    <h2 class="profile-summary-name">{{ current_user.name }}</h2>
+    <p class="profile-summary-email">{{ current_user.email }}</p>
+    <div style="font-size: 0.78rem; color: var(--text-muted); margin-bottom: 1.25rem;">
+      Member since {{ current_user.created_at|format_date }}
+    </div>
+
+    <div class="profile-stats-row">
+      <div>
+        <div class="profile-stat-val tabular-nums">{{ stats.total }}</div>
+        <div class="profile-stat-label">Total Apps</div>
+      </div>
+      <div>
+        <div class="profile-stat-val tabular-nums" style="color: var(--interview-text);">{{ stats.interviews }}</div>
+        <div class="profile-stat-label">Interviews</div>
+      </div>
+      <div>
+        <div class="profile-stat-val tabular-nums" style="color: var(--offer-text);">{{ stats.offers }}</div>
+        <div class="profile-stat-label">Offers</div>
+      </div>
+    </div>
+  </aside>
+
+  <!-- Right Column Forms -->
+  <div class="profile-forms-stack">
+    <!-- Account Information Form -->
+    <section class="card" id="profile">
+      <div class="card-header">
+        <div>
+          <h2 class="card-title">Personal Information</h2>
+          <p class="card-subtitle">Update how your name appears across the dashboard and your sign-in email.</p>
+        </div>
+      </div>
+      <div class="card-body">
+        <form method="POST" action="{{ url_for('auth.profile') }}" novalidate>
+          <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+          <input type="hidden" name="action" value="update_profile">
+
+          <div class="form-grid">
+            <div class="form-group">
+              <label for="profile_name" class="form-label">Full Name</label>
+              <input
+                type="text"
+                id="profile_name"
+                name="name"
+                class="form-control {% if profile_errors.name %}is-invalid{% endif %}"
+                value="{{ current_user.name }}"
+                required
+              >
+              {% if profile_errors.name %}
+                <span class="form-error"><i class="bi bi-exclamation-circle"></i> {{ profile_errors.name }}</span>
+              {% endif %}
+            </div>
+
+            <div class="form-group">
+              <label for="profile_email" class="form-label">Email Address</label>
+              <input
+                type="email"
+                id="profile_email"
+                name="email"
+                class="form-control {% if profile_errors.email %}is-invalid{% endif %}"
+                value="{{ current_user.email }}"
+                required
+              >
+              {% if profile_errors.email %}
+                <span class="form-error"><i class="bi bi-exclamation-circle"></i> {{ profile_errors.email }}</span>
+              {% endif %}
+            </div>
+          </div>
+
+          <div class="form-actions">
+            <button type="submit" class="btn btn-primary">
+              <i class="bi bi-check2"></i> Save Profile
+            </button>
+          </div>
+        </form>
+      </div>
+    </section>
+
+    <!-- Password & Security Settings -->
+    <section class="card" id="settings">
+      <div class="card-header">
+        <div>
+          <h2 class="card-title">Password &amp; Security Settings</h2>
+          <p class="card-subtitle">Keep your account protected with a strong, unique password.</p>
+        </div>
+      </div>
+      <div class="card-body">
+        <form method="POST" action="{{ url_for('auth.profile') }}" novalidate>
+          <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+          <input type="hidden" name="action" value="change_password">
+
+          <div class="form-grid">
+            <div class="form-group full-width">
+              <label for="current_password" class="form-label">Current Password</label>
+              <div class="password-field-wrap">
+                <input
+                  type="password"
+                  id="current_password"
+                  name="current_password"
+                  class="form-control {% if password_errors.current_password %}is-invalid{% endif %}"
+                  autocomplete="current-password"
+                  required
+                >
+                <button type="button" class="password-toggle-btn" data-toggle-password="current_password" aria-label="Show password">
+                  <i class="bi bi-eye"></i>
+                </button>
+              </div>
+              {% if password_errors.current_password %}
+                <span class="form-error"><i class="bi bi-exclamation-circle"></i> {{ password_errors.current_password }}</span>
+              {% endif %}
+            </div>
+
+            <div class="form-group">
+              <label for="new_password" class="form-label">New Password</label>
+              <div class="password-field-wrap">
+                <input
+                  type="password"
+                  id="new_password"
+                  name="new_password"
+                  class="form-control {% if password_errors.new_password %}is-invalid{% endif %}"
+                  autocomplete="new-password"
+                  data-strength-target="profileStrength"
+                  required
+                >
+                <button type="button" class="password-toggle-btn" data-toggle-password="new_password" aria-label="Show password">
+                  <i class="bi bi-eye"></i>
+                </button>
+              </div>
+              <div class="password-strength" id="profileStrength">
+                <div class="strength-bars">
+                  <span class="strength-bar"></span>
+                  <span class="strength-bar"></span>
+                  <span class="strength-bar"></span>
+                  <span class="strength-bar"></span>
+                </div>
+                <span class="strength-label">Use at least 8 characters with letters and numbers.</span>
+              </div>
+              {% if password_errors.new_password %}
+                <span class="form-error"><i class="bi bi-exclamation-circle"></i> {{ password_errors.new_password }}</span>
+              {% endif %}
+            </div>
+
+            <div class="form-group">
+              <label for="confirm_password" class="form-label">Confirm New Password</label>
+              <div class="password-field-wrap">
+                <input
+                  type="password"
+                  id="confirm_password"
+                  name="confirm_password"
+                  class="form-control {% if password_errors.confirm_password %}is-invalid{% endif %}"
+                  autocomplete="new-password"
+                  required
+                >
+                <button type="button" class="password-toggle-btn" data-toggle-password="confirm_password" aria-label="Show password">
+                  <i class="bi bi-eye"></i>
+                </button>
+              </div>
+              {% if password_errors.confirm_password %}
+                <span class="form-error"><i class="bi bi-exclamation-circle"></i> {{ password_errors.confirm_password }}</span>
+              {% endif %}
+            </div>
+          </div>
+
+          <div class="form-actions">
+            <button type="submit" class="btn btn-primary">
+              <i class="bi bi-shield-lock"></i> Update Password
+            </button>
+          </div>
+        </form>
+      </div>
+    </section>
+
+    <!-- Active Session Control -->
+    <section class="card">
+      <div class="card-header">
+        <div>
+          <h2 class="card-title">Session</h2>
+          <p class="card-subtitle">Sign out securely when you finish using a shared device.</p>
+        </div>
+        <form action="{{ url_for('auth.logout') }}" method="POST">
+          <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+          <button type="submit" class="btn btn-danger-soft">
+            <i class="bi bi-box-arrow-right"></i> Sign Out
+          </button>
+        </form>
+      </div>
+    </section>
+  </div>
+</div>
+{% endblock %}

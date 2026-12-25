@@ -1,0 +1,183 @@
+{% extends "base.html" %}
+
+{% block topbar_title %}My Applications{% endblock %}
+
+{% block content %}
+<div class="page-header">
+  <div>
+    <h1>My Applications</h1>
+    <p>Search, filter, sort, and manage every role you've applied for.</p>
+  </div>
+  <a href="{{ url_for('applications.add_application') }}" class="btn btn-primary">
+    <i class="bi bi-plus-lg"></i> Add New Application
+  </a>
+</div>
+
+<!-- Search & Filter Toolbar -->
+<section class="card filter-bar" aria-label="Search and filter applications">
+  <form method="GET" action="{{ url_for('applications.applications_list') }}" id="applicationsFilterForm">
+    <div class="filter-grid">
+      <div class="filter-field">
+        <label for="filterSearch">Search</label>
+        <div class="filter-search-wrap">
+          <i class="bi bi-search"></i>
+          <input
+            type="search"
+            id="filterSearch"
+            name="q"
+            class="form-control"
+            placeholder="Company name or job title..."
+            value="{{ filters.q }}"
+          >
+        </div>
+      </div>
+
+      <div class="filter-field">
+        <label for="filterStatus">Status</label>
+        <select id="filterStatus" name="status" class="form-control">
+          <option value="">All Statuses</option>
+          {% for s in valid_statuses %}
+            <option value="{{ s }}" {% if filters.status == s %}selected{% endif %}>{{ s }}</option>
+          {% endfor %}
+        </select>
+      </div>
+
+      <div class="filter-field">
+        <label for="filterJobType">Job Type</label>
+        <select id="filterJobType" name="job_type" class="form-control">
+          <option value="">All Job Types</option>
+          {% for jt in valid_job_types %}
+            <option value="{{ jt }}" {% if filters.job_type == jt %}selected{% endif %}>{{ jt }}</option>
+          {% endfor %}
+        </select>
+      </div>
+
+      <div class="filter-field">
+        <label for="filterSort">Sort By</label>
+        <select id="filterSort" name="sort" class="form-control">
+          <option value="date_desc" {% if filters.sort == 'date_desc' %}selected{% endif %}>Newest Date</option>
+          <option value="date_asc" {% if filters.sort == 'date_asc' %}selected{% endif %}>Oldest Date</option>
+          <option value="company_asc" {% if filters.sort == 'company_asc' %}selected{% endif %}>Company (A–Z)</option>
+          <option value="company_desc" {% if filters.sort == 'company_desc' %}selected{% endif %}>Company (Z–A)</option>
+          <option value="status" {% if filters.sort == 'status' %}selected{% endif %}>Status</option>
+        </select>
+      </div>
+
+      <div class="filter-actions">
+        <button type="submit" class="btn btn-primary">Apply</button>
+        {% if has_filters %}
+          <a href="{{ url_for('applications.applications_list') }}" class="btn btn-secondary">Clear Filters</a>
+        {% endif %}
+      </div>
+    </div>
+  </form>
+</section>
+
+<!-- Results Table -->
+<section class="card">
+  {% if applications %}
+    <div class="results-meta">
+      <span>
+        Showing <strong>{{ applications|length }}</strong>
+        {% if has_filters %}
+          of <strong>{{ total_unfiltered }}</strong>
+        {% endif %}
+        {{ 'application' if applications|length == 1 else 'applications' }}
+      </span>
+      <span class="text-muted" style="font-size: 0.78rem;">Tip: Change a status pill to save immediately.</span>
+    </div>
+
+    <div class="table-responsive">
+      <table class="data-table">
+        <thead>
+          <tr>
+            <th>Company</th>
+            <th>Job Title</th>
+            <th>Location</th>
+            <th>Job Type</th>
+            <th>Applied Date</th>
+            <th>Status</th>
+            <th style="text-align: right;">Actions</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for app in applications %}
+            <tr>
+              <td>
+                <div class="company-cell">
+                  <span class="company-avatar">{{ app.company_initials }}</span>
+                  <span class="company-name">{{ app.company_name }}</span>
+                </div>
+              </td>
+              <td>
+                <a href="{{ url_for('applications.application_details', app_id=app.id) }}" class="job-title-link">
+                  {{ app.job_title }}
+                </a>
+              </td>
+              <td class="text-secondary">{{ app.location or '—' }}</td>
+              <td>
+                <span class="job-type-tag {{ app.job_type|job_type_badge }}">{{ app.job_type }}</span>
+              </td>
+              <td class="tabular-nums text-secondary" style="white-space: nowrap;">
+                {{ app.application_date|format_date }}
+              </td>
+              <td>
+                <select
+                  class="inline-status-select {{ app.status|status_badge }}"
+                  data-app-id="{{ app.id }}"
+                  aria-label="Update status for {{ app.company_name }} {{ app.job_title }}"
+                >
+                  {% for s in valid_statuses %}
+                    <option value="{{ s }}" {% if app.status == s %}selected{% endif %}>{{ s }}</option>
+                  {% endfor %}
+                </select>
+              </td>
+              <td>
+                <div class="table-actions">
+                  {% if app.job_url %}
+                    <a href="{{ app.job_url }}" target="_blank" rel="noopener noreferrer" class="icon-btn" title="Open job posting" aria-label="Open job posting for {{ app.company_name }}">
+                      <i class="bi bi-box-arrow-up-right"></i>
+                    </a>
+                  {% endif %}
+                  <a href="{{ url_for('applications.application_details', app_id=app.id) }}" class="icon-btn" title="View details" aria-label="View {{ app.company_name }}">
+                    <i class="bi bi-eye"></i>
+                  </a>
+                  <a href="{{ url_for('applications.edit_application', app_id=app.id) }}" class="icon-btn" title="Edit application" aria-label="Edit {{ app.company_name }}">
+                    <i class="bi bi-pencil"></i>
+                  </a>
+                  <button
+                    type="button"
+                    class="icon-btn icon-btn-danger"
+                    title="Delete application"
+                    aria-label="Delete {{ app.company_name }}"
+                    data-delete-url="{{ url_for('applications.delete_application_route', app_id=app.id) }}"
+                    data-delete-label="{{ app.company_name }} — {{ app.job_title }}"
+                  >
+                    <i class="bi bi-trash3"></i>
+                  </button>
+                </div>
+              </td>
+            </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  {% elif has_filters %}
+    <div class="empty-state-card">
+      <div class="empty-state-icon"><i class="bi bi-search"></i></div>
+      <h2>No matching applications</h2>
+      <p>No applications matched your current search or filters. Try adjusting them or clear all filters to view everything.</p>
+      <a href="{{ url_for('applications.applications_list') }}" class="btn btn-secondary">Clear All Filters</a>
+    </div>
+  {% else %}
+    <div class="empty-state-card">
+      <img src="{{ url_for('static', filename='images/empty-state.svg') }}" alt="No applications yet" class="empty-state-img">
+      <h2>No applications yet</h2>
+      <p>Start tracking your job hunt by adding your first application with company details, dates, and notes.</p>
+      <a href="{{ url_for('applications.add_application') }}" class="btn btn-primary btn-lg">
+        <i class="bi bi-plus-lg"></i> Add Your First Application
+      </a>
+    </div>
+  {% endif %}
+</section>
+{% endblock %}
